@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12345a">
+<link rel="manifest" href="manifest.json">
+<title>Pawar Smart Rail Booking AI 310</title>
+<style>
+  *{box-sizing:border-box}
+  html{scroll-padding-top:20px;scroll-padding-bottom:140px}
+  body{margin:0;background:#eef3f8;color:#18304b;font:16px/1.45 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+  header{background:#12345a;color:#fff;padding:20px 16px}
+  header b{font-size:18px;letter-spacing:.2px}
+  header p{margin:4px 0 10px;opacity:.9;font-size:14px}
+  main{max-width:650px;margin:auto;padding:14px 14px 160px}
+  section{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(18,52,90,.06)}
+  input,select,button,a.btn,textarea{font:inherit;padding:12px;border:1px solid #bbc9d7;border-radius:10px;width:100%;margin:6px 0}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:#12345a;box-shadow:0 0 0 3px rgba(18,52,90,.15);scroll-margin-top:80px;scroll-margin-bottom:260px}
+  button,a.btn{background:#12345a;color:#fff;border:none;display:block;text-align:center;text-decoration:none;font-weight:600;cursor:pointer}
+  button:active,a.btn:active{transform:scale(.98);opacity:.92}
+  button.secondary{background:#e2e8f0;color:#18304b}
+  .btn-row{display:flex;gap:8px;margin:6px 0}
+  .btn-row button{margin:0;flex:1;padding:12px 8px;font-size:15px}
+  label{display:block;margin-top:10px;font-weight:500;font-size:14px}
+  input[type=checkbox]{width:auto;margin-right:8px;transform:scale(1.15)}
+  h2{font-size:18px;margin:0 0 10px;color:#12345a}
+  strong{font-size:24px;display:block;margin:8px 0}
+  small{display:block;color:#53677b;font-size:13px;line-height:1.4;margin-top:4px}
+  fieldset{border:1px solid #d5dfe9;border-radius:12px;padding:12px;margin:10px 0}
+  legend{font-weight:600;font-size:14px;color:#12345a;padding:0 6px}
+  .station-results{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+  .station-results button{background:#f1f5f9;color:#18304b;border:1px solid #cbd5e1;text-align:left;padding:10px 12px;margin:0;font-weight:500}
+  .no-match{font-size:13px;color:#b45309;background:#fffbeb;padding:8px 10px;border-radius:8px;margin:4px 0}
+  details{margin-top:10px;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;background:#f8fafc}
+  summary{font-weight:600;cursor:pointer;font-size:14px}
+
+  body.dark{background:#0f172a;color:#e2e8f0}
+  body.dark section{background:#1e293b;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  body.dark h2,body.dark legend,body.dark #localStatus{color:#93c5fd}
+  body.dark input,body.dark select,body.dark textarea{background:#0f172a;color:#f8fafc;border-color:#334155}
+  body.dark button.secondary,body.dark a.btn.secondary{background:#334155;color:#f8fafc}
+  body.dark details{background:#0f172a;border-color:#334155}
+  body.dark .station-results button{background:#334155;color:#f8fafc;border-color:#475569}
+  body.dark small{color:#94a3b8}
+  body.dark fieldset{border-color:#334155}
+  body.dark .no-match{background:#451a03;color:#fde68a}
+  .top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .top-row button{width:auto;padding:8px 12px;margin:0;font-size:14px;background:rgba(255,255,255,.18);color:#fff}
+  .copy-row{display:flex;gap:6px;margin-top:6px}
+  .copy-row button{padding:8px 6px;font-size:13px;margin:0}
+  .seat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:13px}
+  .seat-box{background:#f1f5f9;padding:8px;border-radius:8px;border:1px solid #cbd5e1}
+  body.dark .seat-box{background:#0f172a;border-color:#334155}
+  body.dark #foodAdvice,body.dark #lugAdvice{background:#0f172a;color:#93c5fd;border:1px solid #334155}
+
+  .date-input{background:#fff;min-height:48px;-webkit-appearance:none;appearance:none;color:#18304b}
+  body.dark .date-input{background:#0f172a;color:#f8fafc;border-color:#334155;color-scheme:dark}
+  body.dark input[type="date"]{color-scheme:dark}
+  .warn-box{font-size:13px;color:#b91c1c;background:#fee2e2;padding:8px 10px;border-radius:8px;margin-top:6px;display:none;font-weight:600}
+  body.dark .warn-box{background:#450a0a;color:#fecaca}
+
+section[hidden]{display:none!important}</style>
+</head>
+<body>
+<header>
+  <div class="top-row"><b>PAWAR SMART RAIL BOOKING AI 310</b><button id="darkToggle" type="button">🌙 Dark</button></div>
+  <p>V20.0 · Ultra Fast Local Preparation + Safety</p>
+  <select id="lang" aria-label="Language">
+    <option value="0">मराठी</option>
+    <option value="1">हिंदी</option>
+    <option value="2">English</option>
+  </select>
+</header>
+
+<main><section id="quality20"><h2 id="head20">ऑफलाइन स्टेशन डेटाबेस</h2><p id="note20">स्थानिक माहिती अधिकृतरीत्या पडताळलेली नाही.</p><button id="save20" type="button">Save stations</button> <button id="load20" type="button">Restore stations</button><p id="out20" role="status" aria-live="polite"></p></section><section id="quality19"><h2 id="head19">रेल्वे डेटाबेस गुणवत्ता</h2><p id="status19" role="status"></p><label for="query19">Train number / name</label><input id="query19" autocomplete="off"><button type="button" id="search19">Search local trains</button><div id="results19"></div><button type="button" id="save19">Save current timetable offline</button><button type="button" id="load19">Restore offline timetable</button><a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener noreferrer">Official NTES verification</a><p>Local data is not live or independently verified.</p></section><section id="quality18"><h2 id="title18">अंतिम बुकिंग तपासणी</h2><p id="note18"></p><button type="button" id="run18">तपासणी करा</button><p id="out18" role="status" aria-live="polite"></p><a href="https://www.irctc.co.in/" target="_blank" rel="noopener noreferrer">Official IRCTC</a></section><section id="quality17"><h2>Booking verification / आरक्षण पडताळणी / बुकिंग जाँच</h2><p id="check17" role="status"></p><button type="button" id="backup17">Find local backup trains / पर्यायी ट्रेन</button><div id="alternatives17"></div><button type="button" id="clear17" class="secondary">Clear saved booking profile / जतन केलेली माहिती काढा</button><p id="privacy17" role="status"></p><small>Local sample or imported timetable only. Verify official schedule, dates and availability. No live booking.</small></section><section id="quality16"><h2>Origin date calculator / मूळ प्रस्थान तारीख</h2><label>Boarding date / प्रवास तारीख<input type="date" id="board16"></label><label>Boarding day in official timetable (origin = day 1)<input type="number" id="day16" min="1" max="15" value="1"></label><button type="button" id="apply16">Calculate and apply origin date</button><p id="result16" role="status"></p><details><summary>Offline station database import</summary><label>Import JSON station list<input type="file" id="stations16" accept=".json,application/json"></label><small>Format: [["PUNE","Pune Junction"]]. Use verified, permitted data only. Imported list is not independently verified.</small><p id="stationCount16"></p></details></section><section id="mission15"><h2>⚡ Tatkal Mission 360°</h2><p id="missionClock" role="status"></p><button id="focus15" type="button">Distraction Free Mode / फक्त बुकिंग</button><p id="gate15" role="status"></p><button id="profile15" type="button">Save booking profile / प्रवास पर्याय जतन करा</button><button id="restore15" type="button" class="secondary">Restore booking profile</button><small>Only route, train plans and preferences saved; no passenger names, passwords or OTP.</small><label>Wallet buffer ₹<input id="buffer15" type="number" min="0" value="0"></label><p id="wallet15"></p><label><input type="checkbox" id="aad15"> Aadhaar / login readiness checked</label><label><input type="checkbox" id="master15"> Official passenger Master List ready</label><label><input type="checkbox" id="verify15"> Official train origin date and class verified</label><button id="practice15" type="button">Start practice / सराव सुरू</button><button id="finish15" type="button" class="secondary">Finish practice</button><p id="practice15out"></p><button id="netSave15" type="button" class="secondary">Record entered network comparison</button><p id="netHist15"></p><details><summary>Backup / recovery</summary><p id="plans15"></p><p>Check alternate stations and classes on official NTES/IRCTC. If session expires, sign in again through official IRCTC. If payment is pending, check transaction history before paying again.</p><a class="btn secondary" href="https://enquiry.indianrail.gov.in/ntes/" target="_blank" rel="noopener">Official station and train search</a></details><a class="btn" href="https://www.irctc.co.in/" target="_blank" rel="noopener">Open official IRCTC</a><small>Local preparation only; no automatic booking or guaranteed confirmation.</small></section><section id="fastHub"><h2>⚡ Ultra Fast Booking Hub</h2><p id="fastSummary" aria-live="polite"></p><p id="fastGate" role="status"></p><button id="copyTrip14" type="button" class="secondary">Copy journey summary / प्रवास माहिती कॉपी</button><p id="copyTripStatus" role="status"></p><details><summary>Payment pending / पेमेंट अडकल्यास</summary><p>Do not pay again until official booking history, last transaction and wallet debit are checked. Contact IRCTC support if unresolved.</p></details><div class="btn-row"><button type="button" id="fastTatkal">Tatkal</button><button type="button" id="fastGeneral">General</button></div><a class="btn" href="#date">Booking date / आरक्षण तारीख</a><a class="btn secondary" href="#from">Train & passengers / ट्रेन व प्रवासी</a><a class="btn secondary" href="#balance">Wallet / शिल्लक</a><a class="btn secondary" href="#network">Network check</a><a class="btn" href="https://www.irctc.co.in/" target="_blank" rel="noopener">Open official IRCTC</a><small>Local readiness only. No automatic login, purchase or server acceleration.</small></section>
+  <section>
+    <h2>⚡ ULTRA FAST TICKET PREPARATION</h2>
+    <a class="btn" href="https://www.irctc.co.in/" target="_blank" rel="noopener">Open official IRCTC</a>
+    <div class="btn-row">
+      <a class="btn secondary" href="https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html" target="_blank" rel="noopener" id="btnPnr">PNR Status</a>
+      <a class="btn secondary" href="#network" id="btnNetJump">Network readiness</a>
+    </div>
+    <div class="btn-row">
+      <a class="btn secondary" href="https://enquiry.indianrail.gov.in/ntes/" target="_blank" rel="noopener">🚆 Live Status (NTES)</a>
+      <a class="btn secondary" href="https://whereismytrain.in/" target="_blank" rel="noopener">📍 Where is my Train</a>
+    </div>
+    <div class="btn-row">
+      <a class="btn secondary" href="tel:139">📞 कॉल 139 (स्थिती)</a>
+      <a class="btn secondary" href="sms:139?body=SPOT%2012124">💬 SMS 139 (उदा. SPOT)</a>
+    </div>
+    <small><b>टीप:</b> मोबाईलमध्ये Where is my Train अ‍ॅप नसले तरी वरील <b>NTES</b> किंवा <b>139 कॉल/SMS</b> द्वारे थेट लाईव्ह स्थिती पाहता येते.</small>
+    <button id="practiceBtn" type="button" class="secondary">⏱ १० सेकंद सराव (Practice Timer)</button>
+    <p id="practiceStatus" style="font-size:14px;font-weight:600;color:#0f766e;margin:4px 0;text-align:center"></p>
+    <small>Local preparation only; no automatic ticket purchase. <b>iPhone AutoFill टीप:</b> Safari/Chrome मध्ये एकदा IRCTC पासवर्ड सेव्ह करा; Face ID AutoFill उपलब्ध असल्यास वापरा; लॉगिन वेळेची हमी नाही.</small>
+  </section>
+
+  <section>
+    <h2 data-t="0"></h2>
+    <label for="date" data-t="1"></label>
+    <input id="date" type="date" class="date-input"><p id="dateAdvice" role="status"></p>
+    <label for="quota">आरक्षण प्रकार / Booking quota</label>
+    <select id="quota">
+      <option value="GN">General</option>
+      <option value="TQ">Tatkal</option>
+      <option value="PT">Premium Tatkal</option>
+      <option value="LD">Ladies (eligibility required)</option>
+      <option value="SS">Lower berth (eligibility required)</option>
+    </select>
+    <label for="arp">Advance reservation days (verify train-specific rule)</label>
+    <input id="arp" type="number" min="1" max="60" value="60">
+    <select id="cls">
+      <option value="10">AC · 10 AM IST</option>
+      <option value="11">Non-AC · 11 AM IST</option>
+    </select>
+    <strong id="clock"></strong>
+    <p id="count" style="font-weight:600;margin:4px 0"></p>
+    <p id="opening" style="margin:4px 0"></p>
+    <div class="btn-row">
+      <button id="calendar" type="button">Reminder (.ics)</button>
+      <button id="voiceToggle" type="button" class="secondary">🔊 आवाज अलर्ट: बंद</button>
+    </div>
+    <p id="alarmStatus" style="font-size:13px;color:#b45309;font-weight:600;margin:4px 0"></p>
+    <small>Premium Tatkal: verify opening and eligibility on IRCTC. General advance period may vary.</small>
+    <small data-t="2"></small>
+  </section>
+
+  <section>
+    <h2 data-t="3"></h2>
+    <label for="from" data-t="12">प्रस्थान स्थानक / From station</label>
+    <input id="from" placeholder="Pune Junction / PUNE" autocomplete="off" autocorrect="off" autocapitalize="characters">
+    <div id="fromResults" class="station-results"></div>
+    <noscript>JavaScript unavailable. Open this app in a full browser, not file preview.</noscript>
+
+    <label for="to" data-t="13">गंतव्य स्थानक / To station</label>
+    <input id="to" placeholder="Station name or code" autocomplete="off" autocorrect="off" autocapitalize="characters">
+    <div id="toResults" class="station-results"></div>
+    <small>Partial offline station list / अपूर्ण स्टेशन यादी. Verify on NTES.</small>
+
+    <div class="btn-row">
+      <button id="swap" type="button" class="secondary">⇅ Swap</button>
+      <button id="find" type="button">Find trains / ट्रेन शोधा</button>
+    </div>
+    <div class="copy-row">
+      <button id="copyFrom" type="button" class="secondary">📋 प्रस्थान कोड</button>
+      <button id="copyTo" type="button" class="secondary">📋 गंतव्य कोड</button>
+      <button id="copyPlanA" type="button" class="secondary">📋 ट्रेन Plan A</button>
+    </div>
+    <p id="copyStatus" style="font-size:13px;color:#0f766e;margin:4px 0;font-weight:600"></p>
+
+    <div id="found" aria-live="polite"></div>
+    <a class="btn secondary" href="https://enquiry.indianrail.gov.in/ntes/" target="_blank" rel="noopener">Official NTES — Trains between stations</a>
+
+    <details>
+      <summary>Search history / शोध इतिहास</summary>
+      <div id="history"></div>
+    </details>
+    <details>
+      <summary>Favourite trains / आवडत्या ट्रेन</summary>
+      <div id="favs"></div>
+    </details>
+
+    <label for="importData">Import authorized timetable JSON (offline)</label>
+    <input type="file" id="importData" accept=".json,application/json">
+    <small>Fields: number, name, stops [{code, arrival, departure, day}], days. Use verified data only.</small>
+
+    <input id="a" placeholder="Plan A — Train">
+    <input id="b" placeholder="Plan B — Train">
+    <input id="c" placeholder="Plan C — Train">
+
+    <label for="pass" data-t="4"></label>
+    <select id="pass">
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+      <option>5</option>
+      <option>6</option>
+    </select>
+  </section>
+
+  <section>
+    <h2>IRCTC eWallet</h2>
+    <label for="balance" data-t="5"></label>
+    <input id="balance" type="number" min="0" value="0">
+    <label for="fare" data-t="6"></label>
+    <input id="fare" type="number" min="0" value="0">
+    <label for="extra" data-t="7"></label>
+    <input id="extra" type="number" min="0" value="0">
+    <strong id="result"></strong>
+    <small data-t="8"></small>
+  </section>
+
+  <section>
+    <h2 data-t="9"></h2>
+    <div id="checks"></div>
+    <progress id="progress" max="5" value="0" style="width:100%;height:18px;margin-top:8px"></progress>
+    <p id="score" style="font-weight:600"></p>
+    <button id="reset" type="button" class="secondary" data-t="10"></button>
+    <a class="btn" href="https://www.irctc.co.in/" target="_blank" rel="noopener">OPEN OFFICIAL IRCTC</a>
+    <small data-t="11"></small>
+  </section>
+
+  <section>
+    <h2>Master Passenger Preparation / प्रवासी माहिती</h2>
+    <small>Session only: details are not saved after closing or refreshing. / माहिती कायम साठवली जात नाही.</small>
+    <div id="people"></div>
+    <button id="copyPeople" type="button">Copy passenger list / माहिती कॉपी</button>
+    <button id="saveTrip" type="button" class="secondary">Save journey preferences / प्रवास पर्याय जतन करा</button>
+    <button id="clearTrip" type="button" class="secondary">Clear saved preferences / जतन केलेली माहिती काढा</button>
+    <div id="dupWarn" class="warn-box"></div>
+    <p id="localStatus" role="status" style="font-weight:500;color:#12345a"></p>
+    <small>Use official IRCTC Master List and your device password manager. No credentials, OTP or payment are collected here.</small>
+    <a class="btn" href="https://www.irctc.co.in/" target="_blank" rel="noopener">OPEN IRCTC</a>
+  </section>
+
+  <section>
+    <h2>General / Tatkal planning</h2>
+    <label>General fare estimate ₹<input id="gf" type="number" min="0"></label>
+    <label>Tatkal fare estimate ₹<input id="tf" type="number" min="0"></label>
+    <label>Premium Tatkal estimate ₹<input id="pf" type="number" min="0"></label>
+    <p id="compare" style="font-weight:600"></p>
+    <small>Premium fares may change. Verify before paying.</small>
+    <label>Return train origin date<input type="date" id="returnDate"></label>
+    <p id="returnOpening"></p>
+    <label>Festival / journey notes<input id="festival"></label>
+    <label><input type="checkbox"> General booking preparation completed</label>
+    <label><input type="checkbox"> Tatkal backup prepared</label>
+    <label><input type="checkbox"> Premium fare limit checked</label>
+    <small>Use official IRCTC Master List for family profiles. Passenger details remain session-only.</small>
+  </section>
+
+  <section id="network">
+    <h2>⚡ Ultra Fast Network Shield</h2>
+    <p id="netstatus" role="status" style="font-weight:600"></p>
+    <button id="nettest" type="button">Check connection / नेटवर्क तपासा</button>
+    <p id="netresult" role="status"></p><label for="wifiRtt">Wi-Fi latency (ms) — manual test result</label><input id="wifiRtt" type="number" min="0" max="10000"><label for="mobileRtt">Mobile data latency (ms) — manual test result</label><input id="mobileRtt" type="number" min="0" max="10000"><p id="networkAdvice" role="status"></p><a class="btn secondary" href="https://speed.cloudflare.com/" target="_blank" rel="noopener">Optional independent speed test</a><small>Test before booking, not during booking. Lower latency alone does not guarantee stability.</small>
+    <small>Browser estimates only. No IRCTC server test, packet-loss measurement or guaranteed speed. Compare Wi-Fi and mobile data manually. Avoid downloads and repeated booking submissions.</small>
+    <label><input type="checkbox"> Login and Aadhaar readiness checked</label>
+    <label><input type="checkbox"> Wallet and backup train ready</label>
+    <label><input type="checkbox"> Other downloads paused</label>
+  </section>
+
+  <section>
+    <h2>🍱 स्मार्ट फूड डिलिव्हरी (Quality & Quantity Shield)</h2>
+    <small>ट्रेनमध्ये चांगल्या दर्जाचे आणि भरपूर प्रमाणात (Full Quantity) जेवण मिळण्यासाठी अधिकृत प्लॅटफॉर्म, पीएनआर कॉपी आणि स्मार्ट चेकलिस्ट.</small>
+
+    <label for="foodPnr">१० अंकी PNR नंबर (फक्त या सेशनपुरता)</label>
+    <div class="btn-row">
+      <input id="foodPnr" type="text" maxlength="10" placeholder="उदा. 8234567890" style="margin:0;flex:2">
+      <button id="copyFoodPnr" type="button" class="secondary" style="flex:1">📋 PNR कॉपी</button>
+    </div>
+    <p id="foodPnrStatus" style="font-size:13px;color:#0f766e;margin:2px 0;font-weight:600"></p>
+
+    <label for="foodMeal">जेवणाचा प्रकार (Meal Preference)</label>
+    <select id="foodMeal">
+      <option value="mah">महाराष्ट्रीयन थाळी (भाकरी/चपाती, भाजी, वरण-भात)</option>
+      <option value="veg">पूर्ण शाकाहारी डिलक्स थाळी (Veg Deluxe)</option>
+      <option value="jain">जैन शुद्ध शाकाहारी (Jain Pure Veg)</option>
+      <option value="nonveg">नॉन-व्हेज थाळी / बिर्याणी</option>
+      <option value="bf">नाश्ता (पोहे, उपमा, इडली, पराठा)</option>
+      <option value="family">फॅमिली कॉम्बो (३-४ जणांसाठी)</option>
+    </select>
+
+    <label for="foodQty">माणसांची संख्या (Quantity Check)</label>
+    <div class="btn-row">
+      <select id="foodQty" style="margin:0">
+        <option value="1">1 प्रवासी (1 Full Thali)</option>
+        <option value="2">2 प्रवासी (2 Thalis / 1 Combo)</option>
+        <option value="3">3 प्रवासी</option>
+        <option value="4">4 प्रवासी (Family Pack)</option>
+        <option value="5">5+ प्रवासी</option>
+      </select>
+      <select id="foodStationType" style="margin:0">
+        <option value="major">मोठे जंक्शन (पुणे/मुंबई/नागपूर/दिल्ली)</option>
+        <option value="small">लहान स्टेशन (उपलब्धता तपासा)</option>
+      </select>
+    </div>
+    <p id="foodAdvice" style="font-size:13px;font-weight:600;color:#12345a;background:#f1f5f9;padding:8px 10px;border-radius:8px;margin:6px 0"></p>
+
+    <div class="btn-row">
+      <a class="btn" href="https://www.ecatering.irctc.co.in/" target="_blank" rel="noopener">IRCTC eCatering (अधिकृत)</a>
+      <a class="btn secondary" href="https://www.zomato.com/train-food-delivery" target="_blank" rel="noopener">Zomato on Train</a>
+    </div>
+    <div class="btn-row">
+      <a class="btn secondary" href="https://www.zoopindia.com/" target="_blank" rel="noopener">Zoop India</a>
+      <a class="btn secondary" href="https://www.railrestro.com/" target="_blank" rel="noopener">RailRestro</a>
+    </div>
+
+    <details>
+      <summary>⭐ Best Quality & Quantity मिळवण्याचे ५ नियम (चेकलिस्ट)</summary>
+      <label><input type="checkbox" class="fchk"> रेस्टॉरंटचे रेटिंग किमान ४.०★+ आहे का ते पाहा</label>
+      <label><input type="checkbox" class="fchk"> स्टेशनवर गाडी किमान १० ते १५ मिनिटे थांबणारी (Major Junction) निवडा</label>
+      <label><input type="checkbox" class="fchk"> ट्रेन पोहोचायच्या किमान १ ते २ तास आधीच ऑर्डर करा</label>
+      <label><input type="checkbox" class="fchk"> मिनि थाळीऐवजी 'Deluxe Thali' किंवा 'Full Combo' निवडा (जास्त Quantity साठी)</label>
+      <label><input type="checkbox" class="fchk"> शक्य असल्यास 'Pay on Delivery (COD)' निवडा म्हणजे त्रास वाचतो</label>
+      <p id="foodCheckScore" style="font-size:13px;font-weight:600;color:#0f766e;margin:6px 0">०/५ नियम तपासले</p>
+    </details>
+    <small>सर्व ऑर्डर व पेमेंट अधिकृत अ‍ॅप/वेबसाईटवर स्वतः करा. ही माहिती फक्त तयारीसाठी आहे.</small>
+  </section>
+
+
+  <section id="medical">
+    <h2>🚑 मेडिकल इमर्जन्सी शील्ड (वैद्यकीय मदत)</h2>
+    <small>ट्रेनमध्ये कोणाचीही तब्येत अचानक बिघडल्यास तातडीने खालील क्रमांकांवर संपर्क साधा:</small>
+    <div class="btn-row">
+      <a class="btn" style="background:#dc2626" href="tel:139">📞 रेल्वे मदत 139</a>
+      <a class="btn" style="background:#b91c1c" href="tel:108">🚑 रुग्णवाहिका 108</a>
+    </div>
+    <div class="btn-row">
+      <a class="btn secondary" href="tel:112">🆘 आपत्कालीन 112</a>
+      <a class="btn secondary" href="https://railmadad.indianrailways.gov.in/" target="_blank" rel="noopener">Rail Madad (वैद्यकीय)</a>
+    </div>
+    <label for="medDetails">PNR / ट्रेन / कोच / सीट व लक्षणे (सेव्ह होत नाही)</label>
+    <input id="medDetails" placeholder="उदा. PNR, 12124, S4-42, ताप / चक्कर / छातीत दुखणे">
+    <div class="btn-row">
+      <button id="prepMedMsg" type="button">मेसेज तयार करा</button>
+      <a class="btn secondary" id="smsMedBtn" href="sms:139?body=MEDICAL%20EMERGENCY">💬 SMS 139</a>
+    </div>
+    <textarea id="medMessage" rows="3" readonly placeholder="येथे तयार झालेला मदतीचा मेसेज दिसेल..."></textarea>
+    <ul style="font-size:13px;line-height:1.5;padding-left:18px;margin:8px 0 0">
+      <li><b>लगेच काय करावे:</b> डब्यातील TTE किंवा ट्रेनमधील सहप्रवाशांना कळवा; ते पुढील मुख्य स्टेशनवर डॉक्टर/वैद्यकीय पथकाची व्यवस्था करू शकतात.</li>
+      <li><b>गंभीर स्थिती:</b> श्वास घेण्यास त्रास, बेशुद्ध पडणे किंवा छातीत दुखणे असल्यास विलंब न करता 139 व 108 वर कॉल करा.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🛡 Women Safety Shield</h2>
+    <a class="btn" style="background:#b91c1c" href="tel:112">Emergency call 112</a>
+    <a class="btn" href="tel:139">Railway help 139</a>
+    <a class="btn secondary" href="https://railmadad.indianrailways.gov.in/" target="_blank" rel="noopener">Rail Madad</a>
+    <label>Train / Coach / Seat (not saved)</label>
+    <input id="safetyDetails" placeholder="Train, coach, seat">
+    <div class="btn-row">
+      <button id="shareSafety" type="button">Prepare message</button>
+      <button id="shareLocation" type="button" class="secondary">Share location</button>
+    </div>
+    <textarea id="safetyMessage" rows="4" readonly></textarea>
+    <small>Call emergency services directly in danger. Location is requested only on tap; sharing requires your confirmation. No automatic monitoring or dispatch.</small>
+  </section>
+
+  <section>
+    <h2>Railway Services</h2>
+    <a class="btn" href="https://www.irctc.co.in/" target="_blank" rel="noopener">Official booking, PNR, refunds, TDR, wallet, chart, metro, luggage and pet guidance</a>
+    <a class="btn secondary" href="https://enquiry.indianrail.gov.in/ntes/" target="_blank" rel="noopener">Train schedule and running status</a>
+    <small>Service availability and eligibility must be checked on official portals.</small>
+  </section>
+
+  <section>
+    <h2>🧮 रिफंड आणि कॅन्सलेशन कॅल्क्युलेटर (अंदाज)</h2>
+    <label for="refStatus">तिकिटाची स्थिती (Ticket Status)</label>
+    <select id="refStatus">
+      <option value="CNF_EARLY">Confirmed (४८ तासांपूर्वी)</option>
+      <option value="CNF_MID">Confirmed (१२ ते ४८ तास आधी — २५%)</option>
+      <option value="CNF_LATE">Confirmed (४ ते १२ तास आधी — ५०%)</option>
+      <option value="RAC_WL">RAC / Waitlist (प्रस्थानपूर्वी ३० मिनिटे)</option>
+      <option value="TQ_CNF">Tatkal Confirmed (कोणताही रिफंड नाही)</option>
+    </select>
+    <label for="refClass">क्लास (Class)</label>
+    <select id="refClass">
+      <option value="240">1A / Executive (₹240 किमान)</option>
+      <option value="200">2A / First Class (₹200 किमान)</option>
+      <option value="180">3A / 3E / CC (₹180 किमान)</option>
+      <option value="120" selected>Sleeper (SL) (₹120 किमान)</option>
+      <option value="60">Second Sitting (2S) (₹60 किमान)</option>
+    </select>
+    <label for="refFare">एकूण भरलेले भाडे ₹</label>
+    <input id="refFare" type="number" min="0" value="500"><label for="refPassengers">Passengers / प्रवासी</label><input id="refPassengers" type="number" min="1" max="6" value="1">
+    <strong id="refResult">—</strong>
+    <small>अंदाजित नियम (जीएसटी लागू असू शकते). अचूक रिफंडसाठी अधिकृत IRCTC वर तपासा.</small>
+  </section>
+
+  <section>
+    <h2>💺 सीट लेआऊट आणि कोच गाईड (ऑफलाइन)</h2>
+    <div class="seat-grid">
+      <div class="seat-box"><b>Lower (LB):</b> 1, 4, 9, 12, 17, 20...</div>
+      <div class="seat-box"><b>Middle (MB):</b> 2, 5, 10, 13, 18, 21...</div>
+      <div class="seat-box"><b>Upper (UB):</b> 3, 6, 11, 14, 19, 22...</div>
+      <div class="seat-box"><b>Side Lower / Upper:</b> 7 (SL), 8 (SU), 15, 16...</div>
+    </div>
+    <small>SL आणि 3A साठी हे सामान्य पॅटर्न आहे. 2A मध्ये Middle Berth नसतो (१,२,३,४ + ५ SL, ६ SU).</small>
+  </section>
+
+  <section>
+    <h2>🎒 प्रवास बॅग व डॉक्युमेंट चेकलिस्ट (ऑफलाइन)</h2>
+    <small>प्रवासाला निघण्यापूर्वी ही यादी तपासून घ्या:</small>
+    <label><input type="checkbox" class="tchk"> मूळ ओळखपत्र (आधार / पॅन / ड्रायव्हिंग लायसन्स)</label>
+    <label><input type="checkbox" class="tchk"> तिकीट / SMS / E-ticket कॉपी</label>
+    <label><input type="checkbox" class="tchk"> मोबाईल चार्जर आणि पॉवर बँक</label>
+    <label><input type="checkbox" class="tchk"> पाण्याची बाटली आणि सुका खाऊ</label>
+    <label><input type="checkbox" class="tchk"> आवश्यक औषधे आणि प्रथमोपचार साहित्य</label>
+    <p id="bagScore" style="font-size:13px;font-weight:600;color:#0f766e;margin:6px 0">०/५ वस्तू तपासल्या</p>
+  </section>
+
+  <section>
+    <h2>📢 तक्रार आणि TDR जलद मार्गदर्शन</h2>
+    <small>प्रवासात कोणतीही अडचण आल्यास:</small>
+    <ul style="font-size:13px;line-height:1.6;padding-left:18px;margin:6px 0">
+      <li><b>स्वच्छता / पाणी / AC बंद:</b> लगेच <b>Rail Madad</b> अ‍ॅपवर किंवा <b>139</b> वर PNR नंबर देऊन तक्रार करा.</li>
+      <li><b>ट्रेन ३ तासांपेक्षा जास्त उशिरा असल्यास:</b> प्रवास न करता अधिकृत IRCTC वरून <b>TDR (Ticket Deposit Receipt)</b> फाईल करून लागू नियम व TDR वेळमर्यादेनुसार रिफंडचा दावा करू शकता.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🧳 लगेज (सामान) आणि पाळीव प्राणी (Pet) बुकिंग मार्गदर्शन</h2>
+    <small>प्रत्यक्ष बुकिंग स्टेशनवरील पार्सल ऑफिस किंवा अधिकृत रेल्वे काउंटरवर करावी लागते. खालील माहिती फक्त तयारीसाठी आहे (नियम बदलू शकतात, कृपया स्टेशनवर खात्री करा):</small>
+
+    <label for="lugClass">तुमचा क्लास निवडा (अंदाजित मोफत सामान मर्यादा पाहण्यासाठी)</label>
+    <select id="lugClass">
+      <option value="1A">1A / First AC — ७० किलो (मोफत)</option>
+      <option value="2A">2A / Second AC — ५० किलो (मोफत)</option>
+      <option value="3A" selected>3A / 3E / AC Chair Car — ४० किलो (मोफत)</option>
+      <option value="SL">Sleeper (SL) — ४० किलो (मोफत)</option>
+      <option value="2S">Second Sitting (2S) — ३५ किलो (मोफत)</option>
+    </select>
+    <p id="lugAdvice" style="font-size:13px;font-weight:600;color:#12345a;background:#f1f5f9;padding:8px 10px;border-radius:8px;margin:6px 0"></p>
+
+    <details>
+      <summary>🐾 पाळीव प्राणी (Pet) सोबत नेण्याची चेकलिस्ट</summary>
+      <label><input type="checkbox" class="pchk"> पाळीव प्राणी (कुत्रा) सोबत केबिनमध्ये नेण्यासाठी <b>कन्फर्म 1AC (Full Coupe किंवा Cabin)</b> तिकीट आहे</label>
+      <label><input type="checkbox" class="pchk"> इतर क्लास असल्यास गाडीच्या <b>Brake Van (SLR)</b> मधील डॉग बॉक्समध्ये पार्सल ऑफिसद्वारे बुकिंग करणार आहे</label>
+      <label><input type="checkbox" class="pchk"> पशुवैद्यकीय डॉक्टरांचे (Vet) <b>फिटनेस व लसीकरण (Vaccination) सर्टिफिकेट</b> सोबत घेतले आहे</label>
+      <label><input type="checkbox" class="pchk"> प्रवासाच्या किमान <b>१ ते २ तास आधी</b> स्टेशनच्या पार्सल ऑफिसमध्ये पोहोचण्याची तयारी आहे</label>
+      <label><input type="checkbox" class="pchk"> प्राण्यासाठी पाण्याचे भांडे, अन्न आणि चेन/पट्टा सोबत आहे</label>
+      <p id="petScore" style="font-size:13px;font-weight:600;color:#0f766e;margin:6px 0">०/५ तयारी पूर्ण</p>
+    </details>
+
+    <div class="btn-row" style="margin-top:8px">
+      <a class="btn secondary" href="https://www.irctc.co.in/" target="_blank" rel="noopener">IRCTC अधिकृत नियम</a>
+      <a class="btn secondary" href="https://parcel.indianrail.gov.in/" target="_blank" rel="noopener">Indian Rail Parcel</a>
+    </div>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const words=[
+  ['आरक्षण वेळ','ट्रेनच्या मूळ स्थानकाची प्रस्थान तारीख','वेळ उपकरणाच्या घड्याळावर आधारित आहे.','प्रवास तयारी','प्रवासी संख्या','Wallet शिल्लक (₹)','एकूण अंदाजित भाडे (₹)','अतिरिक्त शुल्क (₹)','रक्कम स्वतः भरा; अधिकृत शिल्लक तपासलेली नाही.','तयारी / सराव','सराव रीसेट','प्रत्यक्ष बुकिंग, OTP आणि पेमेंट अधिकृत IRCTC वर स्वतः करा.','प्रस्थान स्थानक','गंतव्य स्थानक','प्रवासी माहिती तयार','आधार प्रमाणीकरण तयार','ट्रेन निवडली','इंटरनेट तयार','Wallet तपासले','बुकिंगची वेळ उलटून गेली आहे','अपुऱ्या रकमेची तूट: ₹','अंदाजानंतर शिल्लक: ₹','स्थानिक यादीत जुळले नाही — NTES वर तपासा किंवा कोड लिहा.','ट्रेन शोधा','⇅ अदलाबदल'],
+  ['आरक्षण समय','ट्रेन के मूल स्टेशन की प्रस्थान तारीख','समय डिवाइस की घड़ी पर आधारित है।','यात्रा तैयारी','यात्री संख्या','Wallet शेष (₹)','कुल अनुमानित किराया (₹)','अतिरिक्त शुल्क (₹)','राशि स्वयं भरें; आधिकारिक शेष सत्यापित नहीं है।','तैयारी / अभ्यास','अभ्यास रीसेट','बुकिंग, OTP और भुगतान आधिकारिक IRCTC पर स्वयं करें।','प्रस्थान स्टेशन','गंतव्य स्टेशन','यात्री जानकारी तैयार','आधार प्रमाणीकरण तैयार','ट्रेन चुनी','इंटरनेट तैयार','Wallet जांचा','बुकिंग का समय बीत चुका है','कम राशि (कमी): ₹','अनुमान के बाद शेष: ₹','स्थानीय सूची में नहीं मिला — NTES पर जांचें या कोड लिखें।','ट्रेन खोजें','⇅ बदलें'],
+  ['Reservation timing','Train origin departure date','Time uses your device clock.','Journey preparation','Passenger count','Wallet balance (₹)','Estimated total fare (₹)','Additional charges (₹)','Manual estimates; official balance not verified.','Readiness / practice','Reset practice','Complete booking, OTP and payment yourself on official IRCTC.','From station','To station','Passenger details ready','Aadhaar ready','Train selected','Internet ready','Wallet checked','Opening time passed','Shortfall: ₹','Balance after estimate: ₹','No local match — use official NTES or enter station code manually.','Find trains','⇅ Swap']
+];
+
+function curWords(){return words[+$('lang').value]||words[0]}
+
+function bookingTarget(){
+  let q=$('quota').value,d=$('date').value;
+  if(!d||!['GN','TQ','PT'].includes(q))return NaN;
+  let tat=['TQ','PT'].includes(q),days=tat?1:Math.min(60,Math.max(1,+$('arp').value||60));
+  return Date.parse(d+'T'+(tat?$('cls').value:'08')+':00:00+05:30')-days*86400000;
+}
+
+function translate(){
+  let w=curWords();
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=w[+e.dataset.t]);
+  $('from').placeholder=w[12];
+  $('to').placeholder=w[13];
+  $('find').textContent=w[23];
+  $('swap').textContent=w[24];
+  let old=[...document.querySelectorAll('#checks input')].map(e=>e.checked);
+  $('checks').replaceChildren();
+  w.slice(14,19).forEach((s,i)=>{
+    let l=document.createElement('label'),c=document.createElement('input');
+    c.type='checkbox';
+    c.checked=!!old[i];
+    l.append(c,' '+s);
+    $('checks').append(l);
+  });
+  update();
+}
+
+function update(){
+  let w=curWords(),now=new Date();
+  $('clock').textContent=now.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';
+  let d=$('date').value;
+  if(d){
+    let target=bookingTarget();
+    $('opening').textContent=Number.isFinite(target)?'Estimated opening: '+new Date(target).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'Verify opening on IRCTC';
+    let s=Math.floor((target-now)/1000);
+    $('count').textContent=!Number.isFinite(target)?'Verify official opening':s>0?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+s%60+'s':w[19];
+  }else{
+    $('count').textContent='—';
+    $('opening').textContent='';
+  }
+  let v=Math.max(0,+$('balance').value)-Math.max(0,+$('fare').value)-Math.max(0,+$('extra').value);
+  $('result').textContent=(v>=0?w[21]:w[20])+Math.abs(v).toFixed(2);
+  if(d && Number.isFinite(bookingTarget())){
+    let sLeft=Math.floor((bookingTarget()-now)/1000);
+    if(window.voiceOn && sLeft>0){
+      const beepMarks=[10,5,3,2,1];
+      if(beepMarks.includes(sLeft) && window.lastBeep!==sLeft){
+        window.lastBeep=sLeft;
+        playBeep(sLeft===1?880:580, sLeft===1?0.25:0.12);
+      }
+      const marks={3600:'60 मिनिटे बाकी आहेत',1800:'30 मिनिटे बाकी आहेत',900:'15 मिनिटे बाकी आहेत',300:'5 मिनिटे बाकी आहेत',60:'1 मिनिट बाकी आहे',10:'दहा सेकंद बाकी आहेत'};
+      if(marks[sLeft] && window.lastSpoken!==sLeft){
+        window.lastSpoken=sLeft;
+        speakText(marks[sLeft]);
+        $('alarmStatus').textContent='🔔 अलर्ट: '+marks[sLeft];
+      }
+    }else if(window.voiceOn && sLeft===0 && window.lastSpoken!==0){
+      window.lastSpoken=0;
+      speakText('तत्काळ बुकिंग उघडले आहे. अधिकृत आयआरसीटीसीवर पुढे जा.');
+      $('alarmStatus').textContent='🚀 तत्काळ बुकिंग उघडले!';
+    }
+  }
+  let n=document.querySelectorAll('#checks input:checked').length;
+  $('progress').value=n;
+  $('score').textContent=(n*20)+'% checklist complete';
+}
+
+$('lang').onchange=translate;
+document.addEventListener('input',update);
+$('reset').onclick=()=>{document.querySelectorAll('#checks input').forEach(e=>e.checked=false);update()};
+
+const people=$('people');
+for(let i=1;i<=6;i++){
+  let f=document.createElement('fieldset');
+  f.innerHTML=`<legend>Passenger / प्रवासी ${i}</legend>
+    <label>Name / नाव<input autocomplete="off" maxlength="80" class="pn"></label>
+    <label>Age / वय<input type="number" min="0" max="125" class="pa"></label>
+    <label>Gender / लिंग<select class="pg"><option value="">Select</option><option>Male</option><option>Female</option><option>Transgender</option></select></label>
+    <label>Berth / बर्थ<select class="pb"><option>No preference</option><option>Lower</option><option>Middle</option><option>Upper</option><option>Side Lower</option><option>Side Upper</option></select></label>`;
+  people.append(f);
+}
+
+function showPeople(){[...people.children].forEach((f,i)=>f.hidden=i>=+$('pass').value)}
+$('pass').addEventListener('change',showPeople);
+showPeople();
+
+$('copyPeople').onclick=async()=>{
+  let rows=[...people.children].slice(0,+$('pass').value);
+  if(rows.some(f=>!f.querySelector('.pn').value.trim()||!f.querySelector('.pa').value||!f.querySelector('.pa').checkValidity()||!f.querySelector('.pg').value)){
+    $('localStatus').textContent='Complete valid passenger details first.';
+    return;
+  }
+  let t=rows.map(f=>['.pn','.pa','.pg','.pb'].map(k=>f.querySelector(k).value).join(' | ')).join('\n');
+  try{
+    await navigator.clipboard.writeText(t);
+    $('localStatus').textContent='Copied. Paste manually only where appropriate; clear clipboard afterwards.';
+  }catch(e){
+    $('localStatus').textContent='Clipboard unavailable; use official Master List.';
+  }
+};
+
+const keys=['from','to','a','b','c','cls','pass','lang','quota','arp','date'];
+$('saveTrip').onclick=()=>{
+  try{
+    localStorage.setItem('tatkalPrefs3',JSON.stringify(Object.fromEntries(keys.map(k=>[k,$(k).value]))));
+    $('localStatus').textContent='Journey preferences saved on this device.';
+  }catch(e){
+    $('localStatus').textContent='Local storage unavailable.';
+  }
+};
+$('clearTrip').onclick=()=>{
+  try{
+    localStorage.removeItem('tatkalPrefs3');
+    $('localStatus').textContent='Saved preferences cleared.';
+  }catch(e){
+    $('localStatus').textContent='Storage unavailable.';
+  }
+};
+try{
+  let v=JSON.parse(localStorage.getItem('tatkalPrefs3')||'{}');
+  keys.forEach(k=>{if(typeof v[k]==='string')$(k).value=v[k]});
+  showPeople();
+}catch(e){}
+
+translate();
+setInterval(update,1000);
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+
+<script>
+const stations=[
+  ['PUNE','Pune Junction'],['PMP','Pimpri'],['CCH','Chinchwad'],['SVJR','Shivajinagar'],['LNL','Lonavala'],
+  ['MRJ','Miraj Junction'],['SLI','Sangli'],['KOP','Kolhapur'],['STR','Satara'],['SUR','Solapur'],
+  ['CSMT','Mumbai CSMT'],['DR','Dadar'],['LTT','Lokmanya Tilak Terminus'],['BDTS','Bandra Terminus'],['MMCT','Mumbai Central'],
+  ['TNA','Thane'],['KYN','Kalyan Junction'],['PNVL','Panvel'],['NK','Nashik Road'],['NGP','Nagpur'],
+  ['AK','Akola'],['BSL','Bhusaval'],['JL','Jalgaon'],['AWB','Aurangabad'],['NED','Hazur Sahib Nanded'],
+  ['NDLS','New Delhi'],['DLI','Delhi Junction'],['NZM','Hazrat Nizamuddin'],['ANVT','Anand Vihar Terminal'],
+  ['DEE','Delhi Sarai Rohilla'],['DEC','Delhi Cantt'],['DSA','Delhi Shahdara'],['SZM','Subzi Mandi Delhi'],['DKZ','Delhi Kishanganj'],
+  ['ADI','Ahmedabad Junction'],['BRC','Vadodara Junction'],['ST','Surat'],['JP','Jaipur'],['BPL','Bhopal Junction'],
+  ['ET','Itarsi Junction'],['SBC','KSR Bengaluru'],['YPR','Yesvantpur Junction'],['MAS','MGR Chennai Central'],
+  ['SC','Secunderabad Junction'],['HYB','Hyderabad Deccan'],['HWH','Howrah Junction'],['PNBE','Patna Junction'],
+  ['LKO','Lucknow'],['GKP','Gorakhpur'],['BSB','Varanasi Junction'],['MAO','Madgaon Junction'],
+  ['UBL','SSS Hubballi Junction'],['BGM','Belagavi'],['TVC','Thiruvananthapuram Central'],['ERS','Ernakulam Junction'],
+  ['VSKP','Visakhapatnam'],['BZA','Vijayawada Junction']
+];
+const aliases={
+  NDLS:'दिल्ली नवी दिल्ली नई दिल्ली',DLI:'दिल्ली',NZM:'दिल्ली निजामुद्दीन',ANVT:'दिल्ली आनंद विहार',
+  DEE:'दिल्ली',DEC:'दिल्ली',DSA:'दिल्ली',SZM:'दिल्ली',DKZ:'दिल्ली',
+  PUNE:'पुणे',MRJ:'मिरज',SLI:'सांगली',KOP:'कोल्हापूर कोल्हापुर',CSMT:'मुंबई',NGP:'नागपूर नागपुर'
+};
+
+for(const id of ['from','to']){
+  const field=document.getElementById(id),out=document.getElementById(id+'Results');
+  function render(){
+    out.replaceChildren();
+    const q=field.value.trim().toLowerCase();
+    if(!q)return;
+    const matches=stations.filter(([c,n])=>
+      c.toLowerCase().includes(q)||
+      n.toLowerCase().includes(q)||
+      (aliases[c]||'').includes(q)||
+      (q==='delhi'&&['NZM','ANVT'].includes(c))
+    ).slice(0,8);
+    matches.forEach(([c,n])=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.textContent=n+' ('+c+')';
+      b.onclick=()=>{field.value=n+' ('+c+')';out.replaceChildren();field.dispatchEvent(new Event('change',{bubbles:true}));};
+      out.append(b);
+    });
+    if(!matches.length){
+      const msg=document.createElement('div');
+      msg.className='no-match';
+      msg.textContent=curWords()[22];
+      out.append(msg);
+    }
+  }
+  field.addEventListener('input',render);
+  field.addEventListener('focus',()=>{
+    setTimeout(()=>field.scrollIntoView({behavior:'smooth',block:'center'}),250);
+    render();
+  });
+}
+</script>
+
+<script>
+let timetable=[
+  {number:'12124',name:'Deccan Queen',days:'Daily',stops:[{code:'PUNE',departure:'07:15',day:1},{code:'LNL',arrival:'08:13',departure:'08:15',day:1},{code:'KYN',arrival:'09:20',departure:'09:22',day:1},{code:'DR',arrival:'10:03',departure:'10:05',day:1},{code:'CSMT',arrival:'10:25',day:1}]},
+  {number:'12123',name:'Deccan Queen',days:'Daily',stops:[{code:'CSMT',departure:'17:10',day:1},{code:'DR',arrival:'17:22',departure:'17:24',day:1},{code:'KYN',arrival:'18:02',departure:'18:04',day:1},{code:'LNL',arrival:'19:03',departure:'19:05',day:1},{code:'PUNE',arrival:'20:25',day:1}]},
+  {number:'11030',name:'Koyna Express',days:'Daily',stops:[{code:'KOP',departure:'08:15',day:1},{code:'MRJ',arrival:'09:20',departure:'09:25',day:1},{code:'SLI',arrival:'09:37',departure:'09:40',day:1},{code:'STR',arrival:'12:17',departure:'12:20',day:1},{code:'PUNE',arrival:'15:25',departure:'15:35',day:1},{code:'DR',arrival:'19:40',departure:'19:43',day:1},{code:'CSMT',arrival:'20:05',day:1}]},
+  {number:'12629',name:'Karnataka Sampark Kranti',days:'Tue, Thu',stops:[{code:'PUNE',departure:'09:10',day:1},{code:'SUR',arrival:'13:20',departure:'13:25',day:1},{code:'BPL',arrival:'00:15',departure:'00:25',day:2},{code:'NZM',arrival:'09:10',day:2}]},
+  {number:'12779',name:'Goa Express',days:'Daily',stops:[{code:'PUNE',departure:'04:30',day:1},{code:'NK',arrival:'08:50',departure:'08:55',day:1},{code:'BSL',arrival:'12:15',departure:'12:20',day:1},{code:'BPL',arrival:'18:30',departure:'18:40',day:1},{code:'NZM',arrival:'06:25',day:2}]}
+];
+const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const code=v=>{let m=v.match(/\(([A-Z0-9]+)\)$/);if(m)return m[1];let q=v.trim().toUpperCase();return stations.find(([c,n])=>n.toUpperCase()===q)?.[0]||q};
+function textNode(tag,t,parent){let e=document.createElement(tag);e.textContent=t;parent.append(e);return e}
+function btn(t,fn,parent){let b=textNode('button',t,parent);b.type='button';b.className='secondary';b.onclick=fn;return b}
+function lists(){
+  for(const [id,k] of [['history','tatkalHistory'],['favs','tatkalFavs']]){
+    let el=$(id);el.replaceChildren();
+    for(const r of read(k)){
+      btn(r.label,()=>{if(id==='history'){$('from').value=r.from;$('to').value=r.to;find()}else $('a').value=r.label},el);
+    }
+  }
+}
+$('swap').onclick=()=>{
+  let a=$('from').value;$('from').value=$('to').value;$('to').value=a;
+  $('fromResults').replaceChildren();$('toResults').replaceChildren();$('found').replaceChildren();
+};
+function minutes(t,d){if(!/^\d{2}:\d{2}$/.test(t||''))return NaN;let [h,m]=t.split(':').map(Number);return (Number(d)-1)*1440+h*60+m}
+function find(){
+  let out=$('found');out.replaceChildren();
+  let f=code($('from').value),t=code($('to').value);
+  if(!f||!t||f===t){textNode('p','Select two different stations.',out);return}
+  let h=read('tatkalHistory');
+  save('tatkalHistory',[{label:f+' → '+t,from:$('from').value,to:$('to').value},...h.filter(x=>x.label!==f+' → '+t)].slice(0,15));
+  lists();
+  let hits=0;
+  for(let r of timetable){
+    let i=r.stops.findIndex(s=>s.code===f),j=r.stops.findIndex((s,n)=>n>i&&s.code===t);
+    if(i<0||j<0)continue;
+    hits++;
+    let a=r.stops[i],b=r.stops[j],label=r.number+' '+r.name;
+    let box=document.createElement('fieldset');out.append(box);
+    textNode('legend',label,box);
+    let dur=minutes(b.arrival,b.day)-minutes(a.departure,a.day);
+    textNode('p','Departure '+(a.departure||'—')+' | Arrival '+(b.arrival||'—')+' | Duration '+(Number.isFinite(dur)&&dur>=0?Math.floor(dur/60)+'h '+dur%60+'m':'—')+' | Origin running days: '+(r.days||'Unknown'),box);
+    for(let k of ['a','b','c'])btn('Plan '+k.toUpperCase(),()=>{$(k).value=label;$(k).dispatchEvent(new Event('input',{bubbles:true}));},box);
+    btn('★ Favourite',()=>{save('tatkalFavs',[{label},...read('tatkalFavs').filter(x=>x.label!==label)].slice(0,30));lists()},box);
+  }
+  if(!hits)textNode('p','No imported timetable match. Open official NTES for actual trains. No live availability checked.',out);
+  else textNode('small','Sample or imported schedule, not verified, live or date-filtered. Verify on NTES.',out);
+}
+$('find').onclick=find;
+$('importData').onchange=async()=>{
+  try{
+    let file=$('importData').files[0];
+    if(!file||file.size>20000000)throw Error();
+    let data=JSON.parse(await file.text());
+    if(!Array.isArray(data)||!data.every(r=>typeof r.number==='string'&&typeof r.name==='string'&&Array.isArray(r.stops)&&r.stops.every(s=>typeof s.code==='string')))throw Error();
+    timetable=data;find();
+  }catch{$('found').textContent='Invalid timetable file.'}
+};
+lists();
+</script>
+
+<script>
+function quotaUpdate(){
+  let q=$('quota').value;
+  let limited=['TQ','PT'].includes(q);
+  for(const o of $('pass').options)o.disabled=limited&&+o.value>4;
+  if(limited&&+$('pass').value>4)$('pass').value='4';
+
+  let cls=$('cls'), previousClass=cls.value;
+  if(q==='TQ'||q==='PT'){
+    cls.innerHTML='<option value="10">AC · 10 AM IST</option><option value="11">Non-AC · 11 AM IST</option>';
+    cls.value=previousClass==='11'?'11':'10'; cls.disabled=false; if(['10','11'].includes(previousClass))cls.value=previousClass;
+  }else{
+    cls.innerHTML='<option value="08">General / Other · 08:00 AM IST</option>';
+    cls.disabled=true;
+  }
+  showPeople();update();
+}
+$('quota').addEventListener('change',quotaUpdate);
+quotaUpdate();
+
+$('calendar').onclick=()=>{
+  let t=bookingTarget();
+  if(!Number.isFinite(t)){alert('Select date and verify quota first');return}
+  let fmt=n=>new Date(n).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  let ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pawar//Rail Planner//EN','BEGIN:VEVENT','UID:'+t+'@pawar-rail','DTSTAMP:'+fmt(Date.now()),'DTSTART:'+fmt(t),'DTEND:'+fmt(t+900000),'SUMMARY:Estimated railway reservation opening','BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Prepare official IRCTC booking','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download='rail-booking.ics';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+
+function compare(){
+  let g=+$('gf').value,t=+$('tf').value;
+  $('compare').textContent=$('gf').value&&$('tf').value?'Tatkal minus General: ₹'+(t-g).toFixed(2):'Enter manual fare estimates';
+  let d=$('returnDate').value;
+  $('returnOpening').textContent=d?'Estimated return General opening: '+new Date(Date.parse(d+'T08:00:00+05:30')-Math.min(60,Math.max(1,+$('arp').value||60))*86400000).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'}):'';
+}
+document.addEventListener('input',compare);
+compare();
+</script>
+
+<script>
+(()=>{
+  const e=id=>document.getElementById(id);
+  function status(){e('netstatus').textContent=navigator.onLine?'Browser reports online':'Browser reports offline'}
+  window.addEventListener('online',status);
+  window.addEventListener('offline',status);
+  status();
+  e('nettest').onclick=()=>{
+    status();
+    const c=navigator.connection||navigator.webkitConnection;
+    e('netresult').textContent=c?['Estimated connection: '+(c.effectiveType||'unknown'),'Estimated downlink: '+(c.downlink??'unavailable')+' Mbps','Estimated RTT: '+(c.rtt??'unavailable')+' ms'].join(' | '):'Network metrics unavailable in this browser (including many iPhones). Compare connections manually.';
+  };
+  function message(){return 'I need assistance during my railway journey. '+e('safetyDetails').value}
+  async function share(t){e('safetyMessage').value=t;if(navigator.share){try{await navigator.share({text:t})}catch{}}}
+  e('shareSafety').onclick=()=>share(message());
+  e('shareLocation').onclick=()=>{
+    if(!navigator.geolocation){e('safetyMessage').value='Location unavailable';return}
+    navigator.geolocation.getCurrentPosition(p=>share(message()+' Location: https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude),()=>{e('safetyMessage').value='Location unavailable or permission denied.'},{timeout:10000,maximumAge:0});
+  };
+})();
+
+window.voiceOn=false;
+window.lastSpoken=-1;
+function speakText(txt){
+  try{
+    if('speechSynthesis' in window){
+      let u=new SpeechSynthesisUtterance(txt);
+      u.lang=+$('lang').value===0?'mr-IN':(+$('lang').value===1?'hi-IN':'en-IN');
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+  }catch(e){}
+}
+$('voiceToggle').onclick=()=>{
+  window.voiceOn=!window.voiceOn;
+  $('voiceToggle').textContent=window.voiceOn?'🔊 आवाज अलर्ट: चालू':'🔇 आवाज अलर्ट: बंद';
+  if(window.voiceOn){
+    speakText(+$('lang').value===0?'आवाज अलर्ट चालू केले आहेत':(+$('lang').value===1?'आवाज अलर्ट चालू हैं':'Voice alerts enabled'));
+  }
+};
+
+
+// Dark Mode Toggle
+$('darkToggle').onclick=()=>{
+  const isDark=document.body.classList.toggle('dark');
+  $('darkToggle').textContent=isDark?'☀️ Light':'🌙 Dark';
+  try{localStorage.setItem('tatkalDark',isDark?'1':'0')}catch(e){}
+};
+try{
+  if(localStorage.getItem('tatkalDark')==='1'){
+    document.body.classList.add('dark');
+    $('darkToggle').textContent='☀️ Light';
+  }
+}catch(e){}
+
+// One-Tap Copy Buttons
+async function quickCopy(txt, label){
+  if(!txt){$('copyStatus').textContent=label+' रिकामा आहे.';return}
+  try{
+    await navigator.clipboard.writeText(txt);
+    $('copyStatus').textContent='✅ कॉपी केले: '+txt;
+  }catch(e){
+    $('copyStatus').textContent='कॉपी करता आले नाही.';
+  }
+}
+$('copyFrom').onclick=()=>quickCopy(code($('from').value),'प्रस्थान कोड');
+$('copyTo').onclick=()=>quickCopy(code($('to').value),'गंतव्य कोड');
+$('copyPlanA').onclick=()=>quickCopy($('a').value.trim(),'Plan A ट्रेन');
+
+// Refund Calculator
+function calcRefund(){
+  const st=$('refStatus').value;
+  const n=Math.min(6,Math.max(1,Math.floor(+$('refPassengers').value||1))); const minCl=(+$('refClass').value||0)*n;
+  const fare=Math.max(0,+$('refFare').value||0);
+  if(st==='TQ_CNF'){
+    $('refResult').textContent='अंदाजे रिफंड: ₹0.00 (Tatkal Confirmed)';
+    return;
+  }
+  let deduct=0;
+  if(st==='CNF_EARLY') deduct=minCl;
+  else if(st==='CNF_MID') deduct=Math.max(minCl, fare*0.25);
+  else if(st==='CNF_LATE') deduct=Math.max(minCl, fare*0.50);
+  else if(st==='RAC_WL') deduct=60*n;
+  const ref=Math.max(0, fare-deduct);
+  $('refResult').textContent='अंदाजे रिफंड: ₹'+ref.toFixed(2)+' (कपात: ₹'+Math.min(fare,deduct).toFixed(2)+')';
+}
+['refStatus','refClass','refFare','refPassengers'].forEach(id=>$(id).addEventListener('input',calcRefund));
+['refStatus','refClass'].forEach(id=>$(id).addEventListener('change',calcRefund));
+calcRefund();
+
+// Simple Web Audio Beep for Final Countdown
+window.lastBeep=-1;
+function playBeep(freq,dur){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.type='sine';
+    osc.frequency.value=freq;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+dur);
+    osc.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+
+
+// Duplicate Passenger Check
+function checkDupPassengers(){
+  const rows=[...people.children].slice(0,+$('pass').value);
+  const names=rows.map(f=>f.querySelector('.pn').value.trim().toLowerCase()).filter(Boolean);
+  const seen=new Set();
+  let dup=false;
+  for(const n of names){if(seen.has(n)){dup=true;break}seen.add(n)}
+  const box=$('dupWarn');
+  if(dup){
+    const lang=+$('lang').value;
+    box.textContent=lang===0?'⚠️ सावधान: प्रवासी यादीत एकाच नावाची नोंद दोनदा झाली आहे!':(lang===1?'⚠️ सावधान: यात्री सूची में एक ही नाम दो बार है!':'⚠️ Warning: Duplicate passenger name detected!');
+    box.style.display='block';
+  }else{
+    box.style.display='none';
+  }
+  return dup;
+}
+people.addEventListener('input',checkDupPassengers);
+$('pass').addEventListener('change',checkDupPassengers);
+
+// 10-second Practice Timer
+let pracTimer=null;
+$('practiceBtn').onclick=()=>{
+  if(pracTimer){clearInterval(pracTimer);pracTimer=null}
+  let left=10;
+  const lang=+$('lang').value;
+  $('practiceStatus').textContent=(lang===0?'सराव सुरू: ':lang===1?'अभ्यास शुरू: ':'Practice: ')+left+'s';
+  playBeep(580,0.1);
+  pracTimer=setInterval(()=>{
+    left--;
+    if(left>0){
+      $('practiceStatus').textContent=(lang===0?'सराव सुरू: ':lang===1?'अभ्यास शुरू: ':'Practice: ')+left+'s';
+      if(left<=5) playBeep(580,0.1);
+    }else{
+      clearInterval(pracTimer);
+      pracTimer=null;
+      playBeep(880,0.28);
+      $('practiceStatus').textContent=lang===0?'🚀 सराव पूर्ण! आता अधिकृत IRCTC वर क्लिक करा.':(lang===1?'🚀 अभ्यास पूर्ण! अब आधिकारिक IRCTC पर क्लिक करें।':'🚀 Practice Complete! Go to official IRCTC.');
+    }
+  },1000);
+};
+
+
+// Strong Food Delivery Shield
+$('copyFoodPnr').onclick=async()=>{
+  const pnr=$('foodPnr').value.trim();
+  if(!/^\d{10}$/.test(pnr)){
+    $('foodPnrStatus').textContent='⚠️ कृपया अचूक १० अंकी PNR नंबर टाका.';
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(pnr);
+    $('foodPnrStatus').textContent='✅ PNR कॉपी झाला: '+pnr+' (आता खालील अ‍ॅपवर पेस्ट करा)';
+  }catch(e){
+    $('foodPnrStatus').textContent='कॉपी करता आला नाही; PNR स्वतः लिहून घ्या.';
+  }
+};
+
+function updateFoodAdvice(){
+  const q=+$('foodQty').value||1;
+  const st=$('foodStationType').value;
+  let tip=st==='major'
+    ? '✅ चांगली निवड: मोठ्या जंक्शनवर चांगले रेस्टॉरंट व गरम जेवण मिळण्याची शक्यता जास्त असते.'
+    : '⚠️ सूचना: लहान स्टेशनवर गाडी कमी वेळ थांबते; त्यामुळे जवळचे मोठे जंक्शन निवडा.';
+  if(q>=3) tip+=' | 🍱 '+q+' जणांसाठी 2 Deluxe Thali + Extra Bhakri/Rice किंवा Family Combo घेतल्यास Quantity भरपूर आणि खर्च कमी होतो.';
+  $('foodAdvice').textContent=tip;
+}
+$('foodQty').addEventListener('change',updateFoodAdvice);
+$('foodStationType').addEventListener('change',updateFoodAdvice);
+updateFoodAdvice();
+
+document.querySelectorAll('.fchk').forEach(c=>{
+  c.addEventListener('change',()=>{
+    const cnt=document.querySelectorAll('.fchk:checked').length;
+    $('foodCheckScore').textContent=cnt+'/५ नियम तपासले'+(cnt===5?'  — प्रत्यक्ष गुणवत्ता पडताळलेली नाही':'');
+  });
+});
+
+
+document.querySelectorAll('.tchk').forEach(c=>{
+  c.addEventListener('change',()=>{
+    const cnt=document.querySelectorAll('.tchk:checked').length;
+    $('bagScore').textContent=cnt+'/५ वस्तू तपासल्या'+(cnt===5?' 🎉 प्रवासासाठी पूर्ण तयारी झाली!':'');
+  });
+});
+
+
+function updateLugAdvice(){
+  const c=$('lugClass').value;
+  const info={
+    '1A':'मोफत मर्यादा: ७० किलो (कमाल १५० किलो पर्यंत दंड/शुल्कासह नेता येते).',
+    '2A':'मोफत मर्यादा: ५० किलो (कमाल १०० किलो पर्यंत दंड/शुल्कासह नेता येते).',
+    '3A':'मोफत मर्यादा: ४० किलो (जास्त सामान असल्यास पार्सल ऑफिसमध्ये बुक करा).',
+    'SL':'मोफत मर्यादा: ४० किलो (जास्त सामान असल्यास पार्सल ऑफिसमध्ये बुक करा).',
+    '2S':'मोफत मर्यादा: ३५ किलो (जास्त सामान असल्यास पार्सल ऑफिसमध्ये बुक करा).'
+  };
+  $('lugAdvice').textContent='🧳 '+(info[c]||'');
+}
+$('lugClass').addEventListener('change',updateLugAdvice);
+updateLugAdvice();
+
+document.querySelectorAll('.pchk').forEach(c=>{
+  c.addEventListener('change',()=>{
+    const cnt=document.querySelectorAll('.pchk:checked').length;
+    $('petScore').textContent=cnt+'/५ तयारी पूर्ण'+(cnt===5?' 🎉 पाळीव प्राणी प्रवासासाठी पूर्ण तयारी झाली!':'');
+  });
+});
+
+
+$('prepMedMsg').onclick=async()=>{
+  const d=$('medDetails').value.trim();
+  const msg='MEDICAL EMERGENCY IN TRAIN. '+ (d?d:'Please arrange immediate medical help.');
+  $('medMessage').value=msg;
+  $('smsMedBtn').href='sms:139?body='+encodeURIComponent(msg);
+  if(navigator.share){try{await navigator.share({text:msg})}catch(e){}}
+};
+
+</script>
+<script>
+(()=>{const e=id=>document.getElementById(id);function refresh(){const q=e('quota').value;const n=document.querySelectorAll('#checks input:checked').length;const wallet=Number(e('balance').value)-Number(e('fare').value)-Number(e('extra').value);e('fastSummary').textContent=q+' | '+e('pass').value+' passengers | '+n+'/5 readiness | Wallet estimate ₹'+wallet.toFixed(2);}
+for(const [id,q] of [['fastTatkal','TQ'],['fastGeneral','GN']])e(id).onclick=()=>{e('quota').value=q;quotaUpdate();e('date').scrollIntoView({block:'center'});refresh()};document.addEventListener('input',refresh);document.addEventListener('change',refresh);refresh();
+})();
+</script><script>
+(()=>{const e=id=>document.getElementById(id);const date=e('date');
+function istDate(offset=0){return new Date(Date.now()+19800000+offset*86400000).toISOString().slice(0,10)}
+function refresh14(){const q=e('quota').value;const days=['TQ','PT'].includes(q)?1:Math.min(60,Math.max(1,+e('arp').value||60));date.min=istDate();date.max=istDate(days);const valid=!!date.value&&date.checkValidity();e('dateAdvice').textContent=valid?'Origin date within estimated window; check official opening.':'Select an origin date within '+date.min+' to '+date.max+'.';const missing=[];if(!valid)missing.push('origin date');if(!e('from').value.trim()||!e('to').value.trim()||code(e('from').value)===code(e('to').value))missing.push('stations');if(!e('a').value.trim())missing.push('Plan A');if(!navigator.onLine)missing.push('internet');if(!(+e('fare').value>0)||+e('balance').value<+e('fare').value+ +e('extra').value)missing.push('wallet estimate');e('fastGate').textContent=missing.length?'Check: '+missing.join(', '):'Basic local checks complete — official availability not checked.';const w=e('wifiRtt'),m=e('mobileRtt');e('networkAdvice').textContent=w.value!==''&&m.value!==''&&w.checkValidity()&&m.checkValidity()?(+w.value===+m.value?'Equal entered latency':(+w.value<+m.value?'Wi-Fi':'Mobile data')+' has lower entered latency'):'Enter both measured values to compare.';}
+e('copyTrip14').onclick=async()=>{const text=['From: '+e('from').value,'To: '+e('to').value,'Origin date: '+date.value,'Quota: '+e('quota').value,'Plan A: '+e('a').value,'Passengers: '+e('pass').value].join('\n');try{await navigator.clipboard.writeText(text);e('copyTripStatus').textContent='Copied for manual reference.'}catch{e('copyTripStatus').textContent='Clipboard unavailable.'}};
+for(const event of ['input','change','click'])document.addEventListener(event,refresh14);window.addEventListener('online',refresh14);window.addEventListener('offline',refresh14);refresh14();setInterval(refresh14,30000);
+})();</script><script>(()=>{const e=id=>document.getElementById(id);let start=null;const keys15=['from','to','a','b','c','quota','cls','pass','arp','date'];function read15(k,f){try{return JSON.parse(localStorage.getItem(k)||'null')??f}catch{return f}}function write15(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}function refresh15(){let t=bookingTarget(),left=Math.ceil((t-Date.now())/1000);e('missionClock').textContent=Number.isFinite(t)?(left>0?'Opening in '+Math.floor(left/3600)+'h '+Math.floor(left%3600/60)+'m '+left%60+'s':'Estimated opening passed'):'Select origin date and quota';let missing=[];if(!e('date').value||!e('date').checkValidity())missing.push('date');if(!e('from').value.trim()||!e('to').value.trim()||code(e('from').value)===code(e('to').value))missing.push('stations');if(!e('a').value.trim())missing.push('Plan A');if(!navigator.onLine)missing.push('network');for(const [id,label] of [['aad15','login'],['master15','passengers'],['verify15','official date/class']])if(!e(id).checked)missing.push(label);let need=+e('fare').value+ +e('extra').value+Math.max(0,+e('buffer15').value);if(!(+e('fare').value>0)||+e('balance').value<need)missing.push('wallet');e('wallet15').textContent='Estimated required ₹'+need.toFixed(2);e('gate15').textContent=missing.length?'Pending: '+missing.join(', '):'Local checklist complete; verify official availability';e('plans15').textContent=['a','b','c'].map((k,i)=>'Plan '+String.fromCharCode(65+i)+': '+(e(k).value||'Not set')).join(' | ');let h=read15('railNet15',[]);e('netHist15').textContent=h.map(x=>x.date+' Wi-Fi '+x.w+' ms / Mobile '+x.m+' ms').join(' | ')||'No saved comparisons';}e('focus15').onclick=()=>{let on=document.body.classList.toggle('focus15');e('focus15').textContent=on?'Exit Distraction Free Mode':'Distraction Free Mode / फक्त बुकिंग';for(const sec of document.querySelectorAll('main > section')){if(sec.id==='mission15')continue;sec.hidden=on&&!['fastHub','network'].includes(sec.id)&&!sec.querySelector('#date,#from,#balance,#people,#checks');}};e('profile15').onclick=()=>{alert(write15('railProfile15',Object.fromEntries(keys15.map(k=>[k,e(k).value])))?'Profile saved':'Storage unavailable')};e('restore15').onclick=()=>{let v=read15('railProfile15',{});keys15.forEach(k=>{if(k!=='cls'&&typeof v[k]==='string')e(k).value=v[k]});quotaUpdate();if(v.cls&&[...e('cls').options].some(o=>o.value===v.cls))e('cls').value=v.cls;refresh15()};e('practice15').onclick=()=>{start=performance.now();e('practice15out').textContent='Practice started — prepare details, then finish.'};e('finish15').onclick=()=>{if(start===null)return;let sec=(performance.now()-start)/1000;start=null;e('practice15out').textContent='Practice duration: '+sec.toFixed(1)+' seconds (not actual booking time)'};e('netSave15').onclick=()=>{let w=e('wifiRtt'),m=e('mobileRtt');if(!w.value||!m.value||!w.checkValidity()||!m.checkValidity()){alert('Enter valid measured latency values first');return}let h=read15('railNet15',[]);if(!write15('railNet15',[{date:new Date().toLocaleString(),w:w.value,m:m.value},...h].slice(0,5)))alert('Storage unavailable');refresh15()};document.addEventListener('input',refresh15);setInterval(refresh15,1000);refresh15()})();</script><script>(()=>{const e=id=>document.getElementById(id);e('stationCount16').textContent=stations.length+' local stations';e('apply16').onclick=()=>{const b=e('board16'),d=e('day16');if(!b.value||!d.checkValidity()||!d.value){e('result16').textContent='Enter valid boarding date and day';return}const t=Date.parse(b.value+'T00:00:00Z')-(Number(d.value)-1)*86400000;const origin=new Date(t).toISOString().slice(0,10);e('date').value=origin;e('date').dispatchEvent(new Event('input',{bubbles:true}));e('date').dispatchEvent(new Event('change',{bubbles:true}));e('result16').textContent='Origin: '+origin+' — verify official timetable and reservation window.'};e('stations16').onchange=async()=>{try{let f=e('stations16').files[0];if(!f||f.size>5000000)throw Error();let a=JSON.parse(await f.text());if(!Array.isArray(a)||!a.every(r=>Array.isArray(r)&&r.length===2&&typeof r[0]==='string'&&/^[A-Z0-9]{1,8}$/.test(r[0])&&typeof r[1]==='string'&&r[1].trim()&&r[1].length<=150))throw Error();let m=new Map(stations);for(let [c,n] of a)m.set(c,n);stations.splice(0,stations.length,...Array.from(m));e('stationCount16').textContent=stations.length+' local stations (imported data unverified; session only)'}catch{e('stationCount16').textContent='Invalid station file; existing list retained'}}})();</script><script>(()=>{const e=id=>document.getElementById(id);function verify(){const f=code(e('from').value),t=code(e('to').value),issues=[];if(!stations.some(r=>r[0]===f)||!stations.some(r=>r[0]===t)||f===t)issues.push('Confirm distinct station codes');if(!e('date').value||!e('date').checkValidity())issues.push('Check origin date');const plans=['a','b','c'].map(k=>e(k).value.trim()).filter(Boolean);if(!plans.length)issues.push('Set Plan A');if(new Set(plans.map(x=>x.toLowerCase())).size!==plans.length)issues.push('Duplicate backup plans');if(!navigator.onLine)issues.push('Offline');e('check17').textContent=issues.length?issues.join(' · '):'Local route and plan checks passed; official verification still required';}e('backup17').onclick=()=>{const f=code(e('from').value),t=code(e('to').value),out=e('alternatives17');out.replaceChildren();if(f===t||!stations.some(r=>r[0]===f)||!stations.some(r=>r[0]===t)){out.textContent='Select valid distinct stations';return;}let matches=timetable.filter(r=>{let i=r.stops.findIndex(x=>x.code===f);return i>=0&&r.stops.some((x,j)=>j>i&&x.code===t)});if(!matches.length){out.textContent='No local match; use official NTES';return;}for(const r of matches.slice(0,20)){const row=document.createElement('div');row.textContent=r.number+' '+r.name+' ';out.append(row);for(const k of ['b','c'])btn('Plan '+k.toUpperCase(),()=>{e(k).value=r.number+' '+r.name;verify()},row);}};e('clear17').onclick=()=>{if(!confirm('Clear saved route profile from this device?'))return;try{localStorage.removeItem('railProfile15');e('privacy17').textContent='Saved profile cleared; current form unchanged.'}catch{e('privacy17').textContent='Storage unavailable'}};document.addEventListener('input',verify);document.addEventListener('change',verify);window.addEventListener('online',verify);window.addEventListener('offline',verify);setInterval(verify,2000);verify()})();</script><script>(()=>{const e=id=>document.getElementById(id);const translations=[['अंतिम बुकिंग तपासणी','स्थानिक तपासणी; अधिकृत उपलब्धता तपासलेली नाही.','तपासणी करा','तपासा: ','स्थानिक तपासणी पूर्ण','तारीख','स्थानके','ट्रेन','इंटरनेट','प्रवासी संख्या'],['अंतिम बुकिंग जाँच','स्थानीय जाँच; आधिकारिक उपलब्धता सत्यापित नहीं है।','जाँच करें','जाँचें: ','स्थानीय जाँच पूरी','तारीख','स्टेशन','ट्रेन','इंटरनेट','यात्री संख्या'],['Final booking check','Local checks only; official availability is not verified.','Run checks','Check: ','Local checks complete','date','stations','train','internet','passenger count']];function run(){const w=translations[Number(e('lang').value)]||translations[0];e('title18').textContent=w[0];e('note18').textContent=w[1];e('run18').textContent=w[2];let issues=[];if(!e('date').value||!e('date').checkValidity())issues.push(w[5]);const f=code(e('from').value),t=code(e('to').value);if(f===t||!stations.some(r=>r[0]===f)||!stations.some(r=>r[0]===t))issues.push(w[6]);if(!e('a').value.trim())issues.push(w[7]);if(!navigator.onLine)issues.push(w[8]);let n=Number(e('pass').value),max=['TQ','PT'].includes(e('quota').value)?4:6;if(!Number.isInteger(n)||n<1||n>max)issues.push(w[9]);e('out18').textContent=issues.length?w[3]+issues.join(' · '):w[4];}e('run18').onclick=run;e('lang').addEventListener('change',run);document.addEventListener('input',run);document.addEventListener('change',run);window.addEventListener('online',run);window.addEventListener('offline',run);run()})();</script><script>(()=>{const e=id=>document.getElementById(id);const valid=a=>Array.isArray(a)&&a.length>0&&a.length<=30000&&a.every(r=>r&&typeof r.number==='string'&&/^\d{5}$/.test(r.number)&&typeof r.name==='string'&&r.name.trim()&&Array.isArray(r.stops)&&r.stops.length>=2&&r.stops.every(s=>s&&typeof s.code==='string'&&/^[A-Z0-9]{1,8}$/.test(s.code)&&Number.isInteger(s.day)&&s.day>=1&&s.day<=10&&['arrival','departure'].every(k=>s[k]==null||/^([01]\d|2[0-3]):[0-5]\d$/.test(s[k]))));function status(t){e('status19').textContent=t+' | '+stations.length+' stations / '+timetable.length+' local trains (unverified)'}function search(){let q=e('query19').value.trim().toLowerCase(),out=e('results19');out.replaceChildren();if(!q){out.textContent='Enter train name or number';return}let hits=timetable.filter(r=>(r.number+' '+r.name).toLowerCase().includes(q));for(let r of hits.slice(0,30)){let row=document.createElement('div');row.textContent=r.number+' '+r.name+' ';out.append(row);for(let k of ['a','b','c'])btn('Plan '+k.toUpperCase(),()=>{e(k).value=r.number+' '+r.name;e(k).dispatchEvent(new Event('input',{bubbles:true}))},row)}if(!hits.length)out.textContent='No local match; verify official NTES';}e('search19').onclick=search;e('save19').onclick=()=>{try{if(!valid(timetable))throw Error();localStorage.setItem('railTimetable19',JSON.stringify(timetable));status('Saved on this device')}catch{status('Save failed: invalid data or storage unavailable')}};e('load19').onclick=()=>{try{let a=JSON.parse(localStorage.getItem('railTimetable19'));if(!valid(a))throw Error();timetable=a;status('Restored offline data');search()}catch{status('No valid saved timetable; current data retained')}};e('importData').onchange=async()=>{try{let f=e('importData').files[0];if(!f||f.size>20000000)throw Error();let a=JSON.parse(await f.text());if(!valid(a))throw Error();timetable=a;status('Imported local data');find()}catch{status('Invalid timetable; current data retained')}};status('Local database ready');})();</script><script>(()=>{const e=id=>document.getElementById(id),key='railStations20';const valid=a=>Array.isArray(a)&&a.length>0&&a.length<=30000&&a.every(r=>Array.isArray(r)&&r.length===2&&typeof r[0]==='string'&&/^[A-Z0-9]{1,8}$/.test(r[0])&&typeof r[1]==='string'&&r[1].trim()&&r[1].length<=150);const words=[['ऑफलाइन स्टेशन डेटाबेस','स्थानिक माहिती अधिकृतरीत्या पडताळलेली नाही.','स्टेशन जतन करा','स्टेशन पुनर्संचयित करा','यशस्वी','अवैध माहिती किंवा स्टोरेज अनुपलब्ध'],['ऑफलाइन स्टेशन डेटाबेस','स्थानीय जानकारी आधिकारिक रूप से सत्यापित नहीं है।','स्टेशन सहेजें','स्टेशन वापस लाएँ','सफल','अमान्य डेटा या स्टोरेज अनुपलब्ध'],['Offline station database','Local data is not officially verified.','Save stations','Restore stations','Success','Invalid data or storage unavailable']];const w=()=>words[Number(e('lang').value)]||words[0];function labels(){['head20','note20','save20','load20'].forEach((id,i)=>e(id).textContent=w()[i]);}function restore(){try{let a=JSON.parse(localStorage.getItem(key));if(!valid(a))throw Error();let m=new Map(stations);for(let [c,n] of a)m.set(c,n);stations.splice(0,stations.length,...m);e('stationCount16').textContent=stations.length+' local stations';e('out20').textContent=w()[4]+': '+stations.length;}catch{e('out20').textContent=w()[5];}}e('save20').onclick=()=>{try{if(!valid(stations))throw Error();localStorage.setItem(key,JSON.stringify(stations));e('out20').textContent=w()[4]+': '+stations.length;}catch{e('out20').textContent=w()[5];}};e('load20').onclick=restore;e('lang').addEventListener('change',labels);labels();try{if(localStorage.getItem(key))restore()}catch{}})();</script></body>
+</html>

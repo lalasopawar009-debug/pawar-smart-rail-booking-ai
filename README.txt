@@ -1,0 +1,1 @@
+V20: offline station save/restore, validation, localized new controls, old app cache cleanup. Local data unverified. Full translation, official database, mobile runtime and IRCTC integration pending. Prior versions archived. Serve via HTTPS for PWA.
